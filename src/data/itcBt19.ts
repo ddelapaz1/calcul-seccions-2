@@ -519,16 +519,15 @@ export const TABLE_E_GROUPING: Record<1 | 2 | 3 | 4 | 5, { label: string; factor
 };
 
 /**
- * Tabla H (GUÍA-BT-19 pàg. 14) — Factors de reducció per a tubs enterrats en contacte (un cable per tub).
+ * Taula H (GUÍA-BT-19, pàg. 14). Distàncies entre tubs enterrats: contacte, 0,25 m, 0,50 m i 1 m.
  */
-export const TABLE_H_BURIED_CONTACT: Record<number, number> = {
-  1: 1.0,
-  2: 0.85,
-  3: 0.75,
-  4: 0.7,
-  5: 0.65,
-  6: 0.6,
-};
+export const TABLE_H_BURIED_GROUPING = [
+  { cables: 2, factors: [0.85, 0.90, 0.95, 0.95] },
+  { cables: 3, factors: [0.75, 0.85, 0.90, 0.95] },
+  { cables: 4, factors: [0.70, 0.80, 0.85, 0.90] },
+  { cables: 5, factors: [0.65, 0.80, 0.85, 0.90] },
+  { cables: 6, factors: [0.60, 0.80, 0.80, 0.90] },
+] as const;
 
 export const TABLE_C_SOIL_RESISTIVITY = [
   { resistivity: 0.4, description: 'Inundat' },
@@ -636,7 +635,7 @@ export function getGroupingFactor(
   if (ref === 'buried') {
     const clamped = Math.min(6, n);
     return {
-      factor: TABLE_H_BURIED_CONTACT[clamped] ?? 0.6,
+      factor: TABLE_H_BURIED_GROUPING[clamped - 2]?.factors[0] ?? 0.6,
       sourceTable: `Tabla H (GUÍA-BT-19 — ${clamped} tubs enterrats en contacte)`,
     };
   }

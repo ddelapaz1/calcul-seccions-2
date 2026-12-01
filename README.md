@@ -18,6 +18,14 @@ npm install
 npm run dev
 ```
 
+## Variant `calcul_seccions_v2`
+
+Obre [`/calcul_seccions_v2/`](http://localhost:5173/calcul_seccions_v2/) amb el servidor de desenvolupament en marxa. La variant inclou exercicis aleatoris amb camps per anotar els càlculs, una guia de sis passos amb fórmules generals i un visor 3D dels muntatges. Els exercicis es resolen manualment.
+
+Les taules de consulta inclouen les intensitats admissibles a l’aire i en tub soterrat, els factors d’agrupació E–I, els factors de temperatura, la resistivitat del terreny, la conductivitat del coure i de l’alumini, els límits de caiguda de tensió i la secció del conductor de protecció.
+
+`npm run build` genera la variant a `dist/calcul_seccions_v2/index.html` i l’aplicació original a `dist/index.html`.
+
 Tests unitaris i compilació:
 
 ```bash

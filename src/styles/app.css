@@ -703,6 +703,69 @@ input[type='checkbox'] {
   cursor: not-allowed;
 }
 
+.reference-tabs {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.reference-anchor {
+  scroll-margin-top: 7rem;
+}
+
+.reference-description {
+  margin: 0 0 0.65rem;
+  color: var(--ink-secondary);
+  font-size: 0.875rem;
+}
+
+.reference-heading {
+  margin: 0 0 0.55rem;
+  font-size: 1rem;
+}
+
+.reference-table-spacing {
+  margin-top: 0.75rem;
+}
+
+.reference-tables-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.15rem;
+}
+
+.data-table .reference-wrap-cell {
+  min-width: 13rem;
+  white-space: normal;
+}
+
+.practice-workspace {
+  align-items: start;
+  margin-bottom: 1.25rem;
+}
+
+.practice-workspace .data-table td {
+  white-space: normal;
+}
+
+.practice-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.practice-method {
+  margin-top: 0.9rem;
+}
+
+.exercise-grouping {
+  margin-left: auto;
+  max-width: 23ch;
+  white-space: normal;
+  font-size: 0.79rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
 .seg-btn.active {
   background: #fff;
   color: var(--blue);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calculateConductorSection } from './calculator';
-import { generateRandomExercise, gradeExercise } from './exerciseGenerator';
+import { generateRandomExercise } from './exerciseGenerator';
+import { gradeExercise } from './exerciseGrading';
 import { calculateProtectiveSection } from '../data/itcBt19';
 
 describe('REBT ITC-BT-19 & GUÍA-BT-ANEXO 2 Calculation Engine', () => {

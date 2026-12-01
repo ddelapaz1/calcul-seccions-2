@@ -1,23 +1,22 @@
 import React, { useState } from 'react';
 import {
   ConductorMaterial,
-  GROUPING_COUNTS_AIR,
-  INSTALLATION_METHODS,
   InstallationMethodId,
   InsulationType,
+  MATERIALS,
   PhaseSystem,
   STANDARD_SECTIONS,
   StandardSection,
   TABLE_A_ALUMINIUM,
   TABLE_A_COLUMN_MAP,
   TABLE_A_COPPER,
+  TABLE_C_SOIL_RESISTIVITY,
   TABLE_D_BURIED,
-  TABLE_E_GROUPING,
   TABLE_G_ALUMINIUM,
   TABLE_G_COPPER,
-  TABLE_H_BURIED_CONTACT,
   VOLTAGE_DROP_PRESETS,
 } from '../data/itcBt19';
+import { GroupingTables, TemperatureCorrectionTable } from './CorrectionTables';
 
 interface ReferenceTablesPanelProps {
   highlightMaterial?: ConductorMaterial;
@@ -25,8 +24,20 @@ interface ReferenceTablesPanelProps {
   highlightPhase?: PhaseSystem;
   highlightInsulation?: InsulationType;
   highlightSection?: StandardSection;
-  initialTab?: 'air' | 'buried' | 'grouping' | 'drops' | 'pe';
+  initialTab?: ReferenceTab;
 }
+
+const REFERENCE_TABS = [
+  ['air', 'Intensitat a l’aire'],
+  ['buried', 'Intensitat soterrada'],
+  ['grouping', 'Agrupació'],
+  ['temperature', 'Temperatura'],
+  ['materials', 'Conductivitat'],
+  ['drops', 'Caiguda de tensió'],
+  ['pe', 'Protecció PE'],
+] as const;
+
+type ReferenceTab = (typeof REFERENCE_TABS)[number][0];
 
 const AIR_COLUMNS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] as const;
 const AIR_METHODS: Exclude<InstallationMethodId, 'G' | 'D'>[] = ['A1', 'A2', 'B1', 'B2', 'C', 'E', 'F'];
@@ -39,7 +50,7 @@ export const ReferenceTablesPanel: React.FC<ReferenceTablesPanelProps> = ({
   highlightSection,
   initialTab = 'air',
 }) => {
-  const [tab, setTab] = useState<'air' | 'buried' | 'grouping' | 'drops' | 'pe'>(
+  const [tab, setTab] = useState<ReferenceTab>(
     highlightMethod === 'D' ? 'buried' : initialTab
   );
   const [mat, setMat] = useState<ConductorMaterial>(highlightMaterial);
@@ -59,22 +70,17 @@ export const ReferenceTablesPanel: React.FC<ReferenceTablesPanelProps> = ({
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
-        <div className="segmented" style={{ maxWidth: '640px' }}>
-          <button className={`seg-btn ${tab === 'air' ? 'active' : ''}`} onClick={() => setTab('air')}>
-            Aire 40 °C (Tabla A / G)
-          </button>
-          <button className={`seg-btn ${tab === 'buried' ? 'active' : ''}`} onClick={() => setTab('buried')}>
-            Soterrats (Tabla D)
-          </button>
-          <button className={`seg-btn ${tab === 'grouping' ? 'active' : ''}`} onClick={() => setTab('grouping')}>
-            Agrupació (E / H)
-          </button>
-          <button className={`seg-btn ${tab === 'drops' ? 'active' : ''}`} onClick={() => setTab('drops')}>
-            Caiguda tensió
-          </button>
-          <button className={`seg-btn ${tab === 'pe' ? 'active' : ''}`} onClick={() => setTab('pe')}>
-            Protecció PE
-          </button>
+        <div className="segmented reference-tabs" role="group" aria-label="Tipus de taula">
+          {REFERENCE_TABS.map(([id, label]) => (
+            <button
+              key={id}
+              className={`seg-btn ${tab === id ? 'active' : ''}`}
+              aria-pressed={tab === id}
+              onClick={() => setTab(id)}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
         {tab === 'air' && (
@@ -265,75 +271,60 @@ export const ReferenceTablesPanel: React.FC<ReferenceTablesPanelProps> = ({
               </tbody>
             </table>
           </div>
+          <details className="reference-table-spacing">
+            <summary><strong>Taula C · Resistivitat tèrmica del terreny (GUÍA-BT-19, pàg. 11)</strong></summary>
+            <div className="table-wrap reference-table-spacing">
+              <table className="data-table" aria-label="Resistivitat tèrmica del terreny">
+                <thead>
+                  <tr><th scope="col">Tipus de terreny</th><th scope="col">Resistivitat (K·m/W)</th></tr>
+                </thead>
+                <tbody>
+                  {TABLE_C_SOIL_RESISTIVITY.map(({ resistivity, description }) => (
+                    <tr key={resistivity}>
+                      <th scope="row">{description}</th>
+                      <td className="mono">{resistivity.toFixed(2).replace('.', ',')}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="reference-description reference-table-spacing">Si el cable està directament enterrat, consulta les intensitats i els factors de la ITC-BT-07.</p>
+          </details>
         </div>
       )}
 
-      {tab === 'grouping' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <div>
-            <p style={{ fontSize: '0.82rem', color: 'var(--ink-secondary)', marginTop: 0 }}>
-              <strong>Tabla E (GUÍA-BT-19 / UNE 20460-5-523 Tabla A.52-3)</strong> — Factors de reducció per agrupació de circuits contigus (no s’aplica si el tram paral·lel és &lt; 2 m).
-            </p>
-            <div className="table-wrap">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Disposició (Ref.)</th>
-                    {GROUPING_COUNTS_AIR.map((n) => (
-                      <th key={n} className="mono">
-                        {n}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {([1, 2, 3, 4, 5] as const).map((ref) => {
-                    const row = TABLE_E_GROUPING[ref];
-                    const isActiveRef =
-                      highlightMethod && INSTALLATION_METHODS[highlightMethod].groupingRef === ref;
-                    return (
-                      <tr key={ref} className={isActiveRef ? 'cell-row-hl' : ''}>
-                        <td style={{ whiteSpace: 'normal', minWidth: '240px' }}>
-                          Ref. {ref}: {row.label}
-                        </td>
-                        {GROUPING_COUNTS_AIR.map((n) => (
-                          <td key={n} className="mono">
-                            {row.factors[n].toFixed(2).replace('.', ',')}
-                          </td>
-                        ))}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
+      {tab === 'grouping' && <GroupingTables highlightMethod={highlightMethod} />}
 
-          <div>
-            <p style={{ fontSize: '0.82rem', color: 'var(--ink-secondary)', marginTop: 0 }}>
-              <strong>Tabla H (GUÍA-BT-19)</strong> — Agrupació de cables en <strong>tubs enterrats en contacte</strong> (un cable/circuit per tub):
-            </p>
-            <div className="table-wrap">
-              <table className="data-table mono">
-                <thead>
-                  <tr>
-                    <th>N.º de tubs en contacte</th>
-                    {[1, 2, 3, 4, 5, 6].map((n) => (
-                      <th key={n}>{n}</th>
-                    ))}
+      {tab === 'temperature' && <TemperatureCorrectionTable />}
+
+      {tab === 'materials' && (
+        <div>
+          <p className="reference-description">
+            GUÍA-BT-ANEXO 2, taula 3. Per al càlcul inicial de caiguda de tensió, agafa la conductivitat a 70 °C si el cable és PVC/Z1 o a 90 °C si és XLPE/EPR.
+          </p>
+          <div className="table-wrap">
+            <table className="data-table mono" aria-label="Conductivitat del coure i de l’alumini">
+              <thead>
+                <tr>
+                  <th scope="col">Material</th>
+                  <th scope="col">γ a 20 °C</th>
+                  <th scope="col">γ a 70 °C</th>
+                  <th scope="col">γ a 90 °C</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.values(MATERIALS).map(({ id, name, gamma20, gamma70, gamma90 }) => (
+                  <tr key={id}>
+                    <th scope="row">{name} ({id})</th>
+                    <td>{gamma20}</td>
+                    <td>{gamma70}</td>
+                    <td>{gamma90}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Factor de reducció (distància nul·la)</td>
-                    {[1, 2, 3, 4, 5, 6].map((n) => (
-                      <td key={n}>{TABLE_H_BURIED_CONTACT[n].toFixed(2).replace('.', ',')}</td>
-                    ))}
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
+          <p className="reference-description reference-table-spacing">Conductivitat en m/(Ω·mm²).</p>
         </div>
       )}
 

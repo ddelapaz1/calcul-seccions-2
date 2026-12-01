@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Award,
-  BookOpen,
   CheckCircle2,
   ClipboardCheck,
   Eye,
@@ -13,32 +12,20 @@ import {
 } from 'lucide-react';
 import {
   ConductorMaterial,
-  INSULATIONS,
-  INSTALLATION_METHODS,
   MATERIALS,
-  STANDARD_SECTIONS,
 } from '../data/itcBt19';
 import {
   ExerciseDifficulty,
-  ExerciseGrade,
   GeneratedExercise,
-  StudentAnswers,
-  formatSectionLabel,
   generateRandomExercise,
-  gradeExercise,
 } from '../engine/exerciseGenerator';
+import { gradeExercise, type ExerciseGrade, type StudentAnswers } from '../engine/exerciseGrading';
 import type { CalculationResult } from '../engine/calculator';
+import { ExerciseAnswerFields, EMPTY_ANSWERS } from './ExerciseAnswerFields';
+import { ExerciseControls, ExerciseStatement } from './ExercisePrompt';
 import { StepByStepView } from './StepByStepView';
 import { ReferenceTablesPanel } from './ReferenceTablesPanel';
 import { Tex, tn } from './Tex';
-
-const EMPTY_ANSWERS: StudentAnswers = {
-  serviceCurrentA: '',
-  sectionByAmpacity: '',
-  theoreticalSectionByDrop: '',
-  finalSection: '',
-  protectiveSection: '',
-};
 
 interface ExercisesSectionProps {
   /** Obre la solució de l'exercici al visor 3D amb el mapa tèrmic */
@@ -88,12 +75,6 @@ export const ExercisesSection: React.FC<ExercisesSectionProps> = ({ onInspectIn3
 
   const { input, solution } = exercise;
   const mat = MATERIALS[input.material];
-  const ins = INSULATIONS[solution.effectiveInsulation];
-  const meth = INSTALLATION_METHODS[input.method];
-
-  const fieldFeedback = (key: keyof StudentAnswers) =>
-    grade?.fields.find((f) => f.field === key);
-
   return (
     <div>
       <div className="section-hero">
@@ -119,144 +100,18 @@ export const ExercisesSection: React.FC<ExercisesSectionProps> = ({ onInspectIn3
         </div>
       </div>
 
-      {/* Controls de generació */}
-      <div className="card" style={{ marginBottom: '1rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-            <div>
-              <div className="field-label" style={{ marginBottom: '0.25rem' }}>Nivell de dificultat</div>
-              <div className="segmented" style={{ width: '285px' }}>
-                {(
-                  [
-                    ['basic', 'Bàsic'],
-                    ['intermedi', 'Intermedi'],
-                    ['avancat', 'Avançat'],
-                  ] as const
-                ).map(([d, label]) => (
-                  <button
-                    key={d}
-                    className={`seg-btn ${difficulty === d ? 'active' : ''}`}
-                    onClick={() => {
-                      setDifficulty(d);
-                      handleNewExercise(d, materialPref);
-                    }}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
+      <ExerciseControls
+        difficulty={difficulty}
+        materialPref={materialPref}
+        onNewExercise={(nextDifficulty, nextMaterial) => {
+          setDifficulty(nextDifficulty);
+          setMaterialPref(nextMaterial);
+          handleNewExercise(nextDifficulty, nextMaterial);
+        }}
+      />
 
-            <div>
-              <div className="field-label" style={{ marginBottom: '0.25rem' }}>Material conductor</div>
-              <div className="segmented" style={{ width: '295px' }}>
-                {(
-                  [
-                    ['random', 'Aleatori (Cu/Al)'],
-                    ['Cu', 'Coure (Cu)'],
-                    ['Al', 'Alumini (Al)'],
-                  ] as const
-                ).map(([m, label]) => (
-                  <button
-                    key={m}
-                    className={`seg-btn ${materialPref === m ? (m === 'Cu' ? 'active-copper' : 'active') : ''}`}
-                    onClick={() => {
-                      setMaterialPref(m);
-                      handleNewExercise(difficulty, m);
-                    }}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <button className="btn btn-copper" onClick={() => handleNewExercise()}>
-            <RefreshCw size={15} /> Nou exercici aleatori
-          </button>
-        </div>
-      </div>
-
-      {/* Enunciat + Formulari de respostes */}
       <div className="grid-2" style={{ alignItems: 'start', marginBottom: '1.25rem' }}>
-        {/* Left: Exercise statement & parameter table */}
-        <div className="card">
-          <div className="card-header">
-            <h2 className="card-title">
-              <BookOpen size={17} color="var(--blue)" />
-              {exercise.title}
-            </h2>
-            <span className={`badge ${input.material === 'Cu' ? 'badge-copper' : 'badge-blue'}`}>
-              {exercise.contextBadge}
-            </span>
-          </div>
-
-          <p style={{ fontSize: '0.94rem', lineHeight: 1.65, color: 'var(--ink)', marginTop: 0 }}>
-            {exercise.statement}
-          </p>
-
-          <div className="table-wrap" style={{ marginTop: '0.9rem' }}>
-            <table className="data-table">
-              <tbody>
-                <tr>
-                  <td>Sistema i tensió</td>
-                  <td className="mono" style={{ textAlign: 'right', fontWeight: 700 }}>
-                    {input.phase === 'trifasic' ? 'Trifàsic 400 V (3x)' : 'Monofàsic 230 V (2x)'}
-                  </td>
-                </tr>
-                <tr>
-                  <td>Potència activa prevista (P)</td>
-                  <td className="mono" style={{ textAlign: 'right', fontWeight: 700 }}>
-                    {(input.powerW / 1000).toFixed(2).replace('.', ',')} kW ({input.powerW.toLocaleString('ca-ES')} W)
-                  </td>
-                </tr>
-                <tr>
-                  <td>Factor de potència (<Tex>\cos\varphi</Tex>)</td>
-                  <td className="mono" style={{ textAlign: 'right', fontWeight: 700 }}>
-                    {input.cosPhi.toFixed(2).replace('.', ',')}
-                  </td>
-                </tr>
-                <tr>
-                  <td>Longitud de la línia (L)</td>
-                  <td className="mono" style={{ textAlign: 'right', fontWeight: 700 }}>
-                    {input.lengthM} m
-                  </td>
-                </tr>
-                <tr>
-                  <td>Caiguda de tensió màxima admissible</td>
-                  <td className="mono" style={{ textAlign: 'right', fontWeight: 700 }}>
-                    {input.maxVoltageDropPct.toString().replace('.', ',')} % ({solution.maxVoltageDropV.toFixed(2).replace('.', ',')} V)
-                  </td>
-                </tr>
-                <tr>
-                  <td>Material i aïllament</td>
-                  <td className="mono" style={{ textAlign: 'right', fontWeight: 700 }}>
-                    {mat.name} ({mat.symbol}) · {ins.shortName}
-                  </td>
-                </tr>
-                <tr>
-                  <td>Mètode d’instal·lació</td>
-                  <td style={{ textAlign: 'right', fontWeight: 700 }}>
-                    <span className="mono">{meth.shortCode}</span> ({meth.table1Code})
-                  </td>
-                </tr>
-                <tr>
-                  <td>{meth.isBuried ? 'Temperatura del terreny' : 'Temperatura ambient'}</td>
-                  <td className="mono" style={{ textAlign: 'right', fontWeight: 700 }}>
-                    {input.ambientTemp} °C {input.ambientTemp !== meth.refTemp ? `(ref. ${meth.refTemp} °C)` : '(referència)'}
-                  </td>
-                </tr>
-                <tr>
-                  <td>Circuits agrupats</td>
-                  <td className="mono" style={{ textAlign: 'right', fontWeight: 700 }}>
-                    {input.groupedCircuits === 1 ? '1 (sense agrupació)' : `${input.groupedCircuits} circuits`}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
+        <ExerciseStatement exercise={exercise} maxVoltageDropV={solution.maxVoltageDropV}>
           <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.9rem', flexWrap: 'wrap' }}>
             <button
               type="button"
@@ -297,7 +152,7 @@ export const ExercisesSection: React.FC<ExercisesSectionProps> = ({ onInspectIn3
               </div>
             </div>
           )}
-        </div>
+        </ExerciseStatement>
 
         {/* Right: Student Answer Form */}
         <form className="card" onSubmit={handleCheck}>
@@ -311,110 +166,11 @@ export const ExercisesSection: React.FC<ExercisesSectionProps> = ({ onInspectIn3
           </div>
 
           <div className="form-stack">
-            {/* 1. Intensitat */}
-            <div className="field-group">
-              <label className="field-label">
-                <span>1. Intensitat de servei <Tex>I</Tex> (A)</span>
-                <span className="field-hint">Tolerància ±2,5%</span>
-              </label>
-              <input
-                type="text"
-                inputMode="decimal"
-                placeholder="Ex. 42,50"
-                className="input mono"
-                value={answers.serviceCurrentA}
-                onChange={(e) => setAnswers((a) => ({ ...a, serviceCurrentA: e.target.value }))}
-              />
-              {fieldFeedback('serviceCurrentA') && (
-                <FeedbackLine item={fieldFeedback('serviceCurrentA')!} />
-              )}
-            </div>
-
-            {/* 2. Secció per intensitat */}
-            <div className="field-group">
-              <label className="field-label">
-                <span>2. Secció normalitzada per criteri d’intensitat <Tex>S_I</Tex> (mm²)</span>
-              </label>
-              <select
-                className="select mono"
-                value={answers.sectionByAmpacity}
-                onChange={(e) => setAnswers((a) => ({ ...a, sectionByAmpacity: e.target.value }))}
-              >
-                <option value="">— Selecciona una secció —</option>
-                {STANDARD_SECTIONS.map((s) => (
-                  <option key={s} value={s}>
-                    {formatSectionLabel(s)}
-                  </option>
-                ))}
-              </select>
-              {fieldFeedback('sectionByAmpacity') && (
-                <FeedbackLine item={fieldFeedback('sectionByAmpacity')!} />
-              )}
-            </div>
-
-            {/* 3. Secció teòrica caiguda de tensió */}
-            <div className="field-group">
-              <label className="field-label">
-                <span>3. Secció teòrica per caiguda de tensió <Tex>{String.raw`S_{\Delta U}`}</Tex> (mm²)</span>
-                <span className="field-hint">Valor calculat amb decimals</span>
-              </label>
-              <input
-                type="text"
-                inputMode="decimal"
-                placeholder="Ex. 12,45"
-                className="input mono"
-                value={answers.theoreticalSectionByDrop}
-                onChange={(e) => setAnswers((a) => ({ ...a, theoreticalSectionByDrop: e.target.value }))}
-              />
-              {fieldFeedback('theoreticalSectionByDrop') && (
-                <FeedbackLine item={fieldFeedback('theoreticalSectionByDrop')!} />
-              )}
-            </div>
-
-            {/* 4. Secció normalitzada final */}
-            <div className="field-group">
-              <label className="field-label">
-                <span>4. Secció normalitzada final del conductor actiu (mm²)</span>
-              </label>
-              <select
-                className="select mono"
-                value={answers.finalSection}
-                onChange={(e) => setAnswers((a) => ({ ...a, finalSection: e.target.value }))}
-              >
-                <option value="">— Selecciona el cable normalitzat —</option>
-                {STANDARD_SECTIONS.map((s) => (
-                  <option key={s} value={s}>
-                    {formatSectionLabel(s)}
-                  </option>
-                ))}
-              </select>
-              {fieldFeedback('finalSection') && (
-                <FeedbackLine item={fieldFeedback('finalSection')!} />
-              )}
-            </div>
-
-            {/* 5. Conductor de protecció PE */}
-            <div className="field-group">
-              <label className="field-label">
-                <span>5. Secció mínima del conductor de protecció PE (mm²)</span>
-                <span className="field-hint">Tabla 2 ITC-BT-19</span>
-              </label>
-              <select
-                className="select mono"
-                value={answers.protectiveSection}
-                onChange={(e) => setAnswers((a) => ({ ...a, protectiveSection: e.target.value }))}
-              >
-                <option value="">— Selecciona la secció PE —</option>
-                {STANDARD_SECTIONS.map((s) => (
-                  <option key={s} value={s}>
-                    {formatSectionLabel(s)}
-                  </option>
-                ))}
-              </select>
-              {fieldFeedback('protectiveSection') && (
-                <FeedbackLine item={fieldFeedback('protectiveSection')!} />
-              )}
-            </div>
+            <ExerciseAnswerFields
+              answers={answers}
+              grade={grade}
+              onAnswerChange={(field, value) => setAnswers((prev) => ({ ...prev, [field]: value }))}
+            />
 
             <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', marginTop: '0.25rem' }}>
               <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>
@@ -489,24 +245,3 @@ export const ExercisesSection: React.FC<ExercisesSectionProps> = ({ onInspectIn3
     </div>
   );
 };
-
-const FeedbackLine: React.FC<{ item: ExerciseGrade['fields'][number] }> = ({ item }) => (
-  <div
-    style={{
-      display: 'flex',
-      alignItems: 'flex-start',
-      gap: '0.35rem',
-      fontSize: '0.77rem',
-      color: item.correct ? 'var(--emerald)' : 'var(--red)',
-      fontWeight: 600,
-      marginTop: '0.15rem',
-    }}
-  >
-    {item.correct ? (
-      <CheckCircle2 size={14} style={{ flexShrink: 0, marginTop: 2 }} />
-    ) : (
-      <XCircle size={14} style={{ flexShrink: 0, marginTop: 2 }} />
-    )}
-    <span>{item.feedback}</span>
-  </div>
-);
