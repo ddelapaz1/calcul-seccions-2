@@ -37,11 +37,11 @@ La secció s'ha de determinar de manera que la caiguda de tensió entre l'origen
 
 | Tipus d'instal·lació / tram | Caiguda de tensió màxima (%) | Trifàsica 400 V (`e`) | Monofàsica 230 V (`e`) |
 | :--- | :---: | :---: | :---: |
-| **LGA** — Comptadors totalment concentrats (ITC-BT-14) | 0,5 % | 2,0 V | — |
-| **LGA** — Centralitzacions parcials de comptadors (ITC-BT-14) | 1,0 % | 4,0 V | — |
+| **LGA** — Comptadors centralitzats (ITC-BT-14) | 0,5 % | 2,0 V | — |
+| **LGA** — Comptadors descentralitzats (ITC-BT-14) | 1,0 % | 4,0 V | — |
 | **DI** — Subministrament a un únic usuari (ITC-BT-15) | 1,5 % | 6,0 V | 3,45 V |
-| **DI** — Comptadors totalment concentrats (ITC-BT-15) | 1,0 % | 4,0 V | 2,30 V |
-| **DI** — Centralitzacions parcials de comptadors (ITC-BT-15) | 0,5 % | 2,0 V | 1,15 V |
+| **DI** — Comptadors centralitzats (ITC-BT-15) | 1,0 % | 4,0 V | 2,30 V |
+| **DI** — Comptadors descentralitzats (ITC-BT-15) | 0,5 % | 2,0 V | 1,15 V |
 | **Interior habitatges** (qualsevol circuit) | **3,0 %** | 12,0 V | 6,90 V |
 | **Altres instal·lacions interiors — Enllumenat** | **3,0 %** | 12,0 V | 6,90 V |
 | **Altres instal·lacions interiors — Altres usos (força)** | **5,0 %** | 20,0 V | 11,50 V |

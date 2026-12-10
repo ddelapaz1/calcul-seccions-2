@@ -156,7 +156,10 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({ input, onI
     }
   };
 
-  const matchingPreset = VOLTAGE_DROP_PRESETS.find((p) => p.maxDropPct === input.maxVoltageDropPct)?.id ?? 'custom';
+  const matchingPresets = VOLTAGE_DROP_PRESETS.filter((p) => p.maxDropPct === input.maxVoltageDropPct);
+  const matchingPreset = matchingPresets.find((p) => p.id === input.voltageDropPresetId)?.id
+    ?? matchingPresets[0]?.id
+    ?? 'custom';
 
   return (
     <div>
@@ -305,7 +308,11 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({ input, onI
                   step={0.5}
                   value={input.maxVoltageDropPct}
                   onChange={(e) =>
-                    setInput((p) => ({ ...p, maxVoltageDropPct: Math.max(0.1, Number(e.target.value) || 3) }))
+                    setInput((p) => ({
+                      ...p,
+                      maxVoltageDropPct: Math.max(0.1, Number(e.target.value) || 3),
+                      voltageDropPresetId: undefined,
+                    }))
                   }
                 />
               </div>
@@ -320,7 +327,11 @@ export const CalculatorSection: React.FC<CalculatorSectionProps> = ({ input, onI
                 onChange={(e) => {
                   const found = VOLTAGE_DROP_PRESETS.find((p) => p.id === e.target.value);
                   if (found) {
-                    setInput((prev) => ({ ...prev, maxVoltageDropPct: found.maxDropPct }));
+                    setInput((prev) => ({
+                      ...prev,
+                      maxVoltageDropPct: found.maxDropPct,
+                      voltageDropPresetId: found.id,
+                    }));
                   }
                 }}
               >

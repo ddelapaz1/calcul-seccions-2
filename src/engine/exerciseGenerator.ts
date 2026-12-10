@@ -119,7 +119,7 @@ const SCENARIOS: ScenarioTemplate[] = [
       `Des de la sortida del transformador propi d’una indústria (400 V trifàsic) s’alimenta una línia de força de ${p} kW i ${l} m de longitud amb cable d’${mat === 'Al' ? 'alumini' : 'coure'} ${ins} en muntatge tipus ${m}.`,
   },
   {
-    title: 'Derivació Individual (comptadors concentrats)',
+    title: 'Derivació Individual (comptadors centralitzats)',
     contextBadge: 'DI · 1%',
     phase: 'monofasic',
     materials: ['Cu'],

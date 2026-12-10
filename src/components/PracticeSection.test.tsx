@@ -39,4 +39,14 @@ describe('calcul_seccions_v2', () => {
     expect(markup).toContain('Taula H · Tubs enterrats segons la separació');
     expect(markup).toContain('<th scope="row">6</th><td>0,60</td><td>0,80</td><td>0,80</td><td>0,90</td>');
   });
+
+  it('distingeix els límits de caiguda segons la disposició dels comptadors', () => {
+    const markup = renderToStaticMarkup(<ReferenceTablesPanel initialTab="drops" />);
+    const rows = markup.split('</tr>').map((row) => row.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+
+    expect(rows).toContain('Derivació Individual — Comptadors centralitzats (1%) ITC-BT-15 / Anexo 2 1 % 4,00 V 2,30 V');
+    expect(rows).toContain('Línia General d’Alimentació — Comptadors centralitzats (0,5%) ITC-BT-14 / Anexo 2 0,5 % 2,00 V —');
+    expect(rows).toContain('Derivació Individual — Comptadors descentralitzats (0,5%) ITC-BT-15 / Anexo 2 0,5 % 2,00 V 1,15 V');
+    expect(rows).toContain('Línia General d’Alimentació — Comptadors descentralitzats (1%) ITC-BT-14 / Anexo 2 1 % 4,00 V —');
+  });
 });

@@ -22,6 +22,7 @@ export interface CalculationInput {
   cosPhi: number; // Factor de potència (0.5 .. 1.0)
   lengthM: number; // Longitud de la línia L en metres (m)
   maxVoltageDropPct: number; // % màxim admissible (ex. 3, 5, 1, 0.5...)
+  voltageDropPresetId?: string;
   material: ConductorMaterial;
   insulation: InsulationType;
   method: InstallationMethodId;
